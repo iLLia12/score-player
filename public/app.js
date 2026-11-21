@@ -217,7 +217,14 @@
     }
   }
 
-  async function openFromLibrary(name) {
+  // The Editor button opens the current library score (alphaTex only) in the editor.
+  function updateEditorLink(name) {
+    const editable = name && ext(name) === 'atex';
+    $('editor-link').href = editable ? '/editor.html?score=' + encodeURIComponent(name) : '/editor.html';
+    $('editor-link').title = editable ? 'Edit this score in the notation editor' : 'Open the notation editor (this file type can only be played)';
+  }
+
+    async function openFromLibrary(name) {
     showOverlay('Loading ' + name + '…');
     try {
       const res = await fetch('/scores/' + encodeURIComponent(name));
@@ -226,6 +233,8 @@
       currentFile = null;
       currentLibraryName = name;
       $('save-btn').disabled = true;
+      updateEditorLink(name);
+      addRecent(name);
       highlightLibrary();
       loadData(name, data);
     } catch (e) {
@@ -244,48 +253,135 @@
     loadData(file.name, data);
   }
 
-  // ---------- library ----------
-  async function refreshLibrary() {
-    const list = $('library');
-    let files = [];
+  // ---------- library & recently opened ----------
+  const RECENT_KEY = 'recentScores';
+  const RECENT_MAX = 8;
+  let libraryFiles = [];
+
+  const baseName = (name) => name.replace(/\.[^.]+$/, '');
+
+  function getRecent() {
     try {
-      files = await (await fetch('/api/scores')).json();
-    } catch (_) {}
-    list.innerHTML = '';
-    if (!files.length) {
-      list.innerHTML = '<li class="empty">No scores yet</li>';
-      return files;
+      const r = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+      return Array.isArray(r) ? r.filter((n) => typeof n === 'string') : [];
+    } catch (_) {
+      return [];
     }
-    for (const f of files) {
-      const li = document.createElement('li');
-      li.dataset.name = f.name;
-      li.title = f.name;
-      const span = document.createElement('span');
-      span.className = 'name';
-      span.textContent = '♪ ' + f.name.replace(/\.[^.]+$/, '');
-      const del = document.createElement('button');
-      del.className = 'del';
-      del.textContent = '✕';
-      del.title = 'Remove from library';
-      del.onclick = async (ev) => {
-        ev.stopPropagation();
-        if (!confirm('Delete "' + f.name + '" from the library?')) return;
-        await fetch('/api/scores/' + encodeURIComponent(f.name), { method: 'DELETE' });
-        refreshLibrary();
-      };
-      li.append(span, del);
-      li.onclick = () => openFromLibrary(f.name);
+  }
+  function setRecent(list) {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, RECENT_MAX)));
+    renderRecent();
+  }
+  function addRecent(name) {
+    setRecent([name, ...getRecent().filter((n) => n !== name)]);
+  }
+  function removeRecent(name) {
+    setRecent(getRecent().filter((n) => n !== name));
+  }
+
+  function scoreItem(name, { onRemove, removeTitle }) {
+    const li = document.createElement('li');
+    li.dataset.name = name;
+    li.title = name;
+    const span = document.createElement('span');
+    span.className = 'name';
+    span.textContent = '♪ ' + baseName(name);
+    const del = document.createElement('button');
+    del.className = 'del';
+    del.textContent = '✕';
+    del.title = removeTitle;
+    del.onclick = (ev) => {
+      ev.stopPropagation();
+      onRemove();
+    };
+    li.append(span, del);
+    return li;
+  }
+
+  function renderRecent() {
+    const list = $('recent');
+    list.innerHTML = '';
+    // Only show scores that still exist in the library.
+    const known = new Set(libraryFiles.map((f) => f.name));
+    const recent = getRecent().filter((n) => known.has(n));
+    if (!recent.length) {
+      list.innerHTML = '<li class="empty">Nothing opened yet</li>';
+      return;
+    }
+    for (const name of recent) {
+      const li = scoreItem(name, { removeTitle: 'Remove from recent', onRemove: () => removeRecent(name) });
+      li.onclick = () => openFromLibrary(name);
       list.appendChild(li);
     }
     highlightLibrary();
-    return files;
+  }
+
+  function renderLibraryModal() {
+    const list = $('library');
+    const q = $('library-search').value.trim().toLowerCase();
+    list.innerHTML = '';
+    const files = libraryFiles.filter((f) => baseName(f.name).toLowerCase().includes(q));
+    if (!files.length) {
+      list.innerHTML = '<li class="empty">' + (libraryFiles.length ? 'No matches' : 'No scores yet') + '</li>';
+      return;
+    }
+    for (const f of files) {
+      const li = scoreItem(f.name, {
+        removeTitle: 'Delete from library',
+        onRemove: async () => {
+          if (!confirm('Delete "' + f.name + '" from the library?')) return;
+          await fetch('/api/scores/' + encodeURIComponent(f.name), { method: 'DELETE' });
+          removeRecent(f.name);
+          refreshLibrary();
+        },
+      });
+      li.onclick = () => {
+        closeLibrary();
+        openFromLibrary(f.name);
+      };
+      list.appendChild(li);
+    }
+    highlightLibrary();
+  }
+
+  async function refreshLibrary() {
+    try {
+      libraryFiles = await (await fetch('/api/scores')).json();
+    } catch (_) {
+      libraryFiles = [];
+    }
+    renderRecent();
+    renderLibraryModal();
+    return libraryFiles;
   }
 
   function highlightLibrary() {
-    for (const li of $('library').children) {
-      li.classList.toggle('active', li.dataset.name === currentLibraryName);
+    for (const list of [$('recent'), $('library')]) {
+      for (const li of list.children) li.classList.toggle('active', li.dataset.name === currentLibraryName);
     }
   }
+
+  function openLibrary() {
+    $('library-search').value = '';
+    renderLibraryModal();
+    $('library-modal').classList.add('show');
+    $('library-search').focus();
+    refreshLibrary(); // pick up files added to scores/ since the last fetch
+  }
+  function closeLibrary() {
+    $('library-modal').classList.remove('show');
+  }
+  const libraryIsOpen = () => $('library-modal').classList.contains('show');
+
+  $('open-library').onclick = openLibrary;
+  $('close-library').onclick = closeLibrary;
+  $('library-modal').onclick = (e) => {
+    if (e.target === e.currentTarget) closeLibrary(); // click on the backdrop
+  };
+  $('library-search').oninput = renderLibraryModal;
+  $('library-search').onkeydown = (e) => {
+    if (e.key === 'Enter') $('library').querySelector('li[data-name]')?.click();
+  };
 
   $('save-btn').onclick = async () => {
     if (!currentFile) return;
@@ -295,6 +391,7 @@
     if (!res.ok) return alert(out.error || 'Save failed');
     currentLibraryName = out.name;
     currentFile = null;
+    addRecent(out.name);
     $('save-btn').disabled = true;
     refreshLibrary();
   };
@@ -532,7 +629,11 @@
 
   // ---------- keyboard ----------
   window.addEventListener('keydown', (e) => {
-    if (e.target.matches('input[type=text], textarea, select')) return;
+    if (libraryIsOpen()) {
+      if (e.key === 'Escape') closeLibrary();
+      return;
+    }
+    if (e.target.matches('input[type=text], input[type=search], textarea, select')) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     switch (e.key) {
       case ' ':
@@ -550,6 +651,11 @@
       case 'f':
       case 'F':
         setFingering(!fingeringOn);
+        break;
+      case 'o':
+      case 'O':
+        e.preventDefault();
+        openLibrary();
         break;
       case '-':
       case '_':
@@ -569,7 +675,11 @@
   // ---------- boot ----------
   refreshLibrary().then((files) => {
     const wanted = params.get('score');
-    const pick = files.find((f) => f.name === wanted || f.name.replace(/\.[^.]+$/, '') === wanted) || files[0];
+    const recent = getRecent().find((n) => files.some((f) => f.name === n));
+    const pick =
+      files.find((f) => f.name === wanted || baseName(f.name) === wanted) ||
+      files.find((f) => f.name === recent) ||
+      files[0];
     if (pick) openFromLibrary(pick.name);
   });
 })();

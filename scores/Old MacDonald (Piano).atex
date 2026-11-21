@@ -1,0 +1,17 @@
+\title("Old MacDonald Had a Farm")
+\subtitle("Traditional — beginner piano")
+\tempo(110)
+\track("Piano" "Pno.")
+\instrument("Acoustic Grand Piano")
+\staff {score}
+\clef G2
+:4 C4 C4 C4 G3 | A3.4 A3.4 G3.2 | :4 E4 E4 D4 D4 | C4.2{d} G3.4 |
+:4 C4 C4 C4 G3 | A3.4 A3.4 G3.2 | :4 E4 E4 D4 D4 | C4.2{d} G3.8 G3.8 |
+C4.4 C4.4 C4.4 G3.8 G3.8 | C4.4 C4.4 C4.2 | C4.8 C4.8 C4.4 C4.8 C4.8 C4.4 | C4.8 C4.8 C4.8 C4.8 C4.4 C4.4 |
+:4 C4 C4 C4 G3 | A3.4 A3.4 G3.2 | :4 E4 E4 D4 D4 | C4.1
+\staff {score}
+\clef F4
+(C3 G3).1 | (F2 C3).2 (C3 G3).2 | (C3 G3).2 (G2 F3).2 | (C3 E3 G3).1 |
+(C3 G3).1 | (F2 C3).2 (C3 G3).2 | (C3 G3).2 (G2 F3).2 | (C3 E3 G3).1 |
+(C3 G3).1 | (C3 G3).1 | (C3 G3).1 | (C3 G3).1 |
+(C3 G3).1 | (F2 C3).2 (C3 G3).2 | (C3 G3).2 (G2 F3).2 | (C3 E3 G3).1

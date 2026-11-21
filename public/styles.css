@@ -47,6 +47,9 @@ body {
 }
 .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .btn:disabled { opacity: 0.45; cursor: default; }
+a.btn { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; }
+.btn-editor { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-editor:hover:not(:disabled) { color: #fff; filter: brightness(1.08); }
 
 /* ---------- layout ---------- */
 .layout { flex: 1; display: flex; min-height: 0; }
@@ -218,3 +221,38 @@ kbd {
 .credit { font-size: 11px; }
 .credit a { color: inherit; }
 #sound-status:empty { display: none; }
+
+/* ---------- recently opened + library popup ---------- */
+.section-head { display: flex; align-items: center; justify-content: space-between; }
+.head-btn {
+  border: 1px solid transparent; background: none; color: var(--muted);
+  width: 24px; height: 22px; border-radius: 5px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.head-btn:hover { color: var(--accent); border-color: var(--line); background: var(--accent-soft); }
+
+.modal {
+  position: fixed; inset: 0; z-index: 1500;
+  display: none; align-items: flex-start; justify-content: center;
+  padding-top: 12vh;
+  background: rgba(31, 35, 40, 0.35);
+}
+.modal.show { display: flex; }
+.modal-box {
+  width: min(440px, calc(100vw - 32px));
+  max-height: 70vh;
+  display: flex; flex-direction: column; gap: 10px;
+  background: var(--panel); border-radius: 12px; padding: 16px 18px 12px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
+  font-size: 14px;
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; }
+.modal-head h2 { font-size: 16px; margin: 0; }
+.modal-close { border: 0; background: none; color: var(--muted); font-size: 15px; cursor: pointer; padding: 2px 6px; border-radius: 5px; }
+.modal-close:hover { color: var(--ink); background: #f1efe9; }
+#library-search {
+  font: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); outline: none;
+}
+#library-search:focus { border-color: var(--accent); }
+.modal-list { overflow-y: auto; min-height: 0; flex: 1; }
+.modal .hint { margin: 2px 0 0; }

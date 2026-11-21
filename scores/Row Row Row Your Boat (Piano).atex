@@ -1,0 +1,13 @@
+\title("Row, Row, Row Your Boat")
+\subtitle("Traditional — beginner piano")
+\tempo(100)
+\track("Piano" "Pno.")
+\instrument("Acoustic Grand Piano")
+\staff {score}
+\clef G2
+\ts(6 8) C4.4{d} C4.4{d} | C4.4 D4.8 E4.4{d} | E4.4 D4.8 E4.4 F4.8 | G4.2{d} |
+:8 C5 C5 C5 G4 G4 G4 | :8 E4 E4 E4 C4 C4 C4 | G4.4 F4.8 E4.4 D4.8 | C4.2{d}
+\staff {score}
+\clef F4
+\ts(6 8) (C3 G3).2{d} | (C3 G3).2{d} | (C3 G3).2{d} | (C3 G3).2{d} |
+(C3 G3).2{d} | (C3 G3).2{d} | (G2 F3).2{d} | (C3 E3 G3).2{d}

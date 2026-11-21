@@ -1,0 +1,13 @@
+\title("Mary Had a Little Lamb")
+\subtitle("Traditional — beginner piano")
+\tempo(100)
+\track("Piano" "Pno.")
+\instrument("Acoustic Grand Piano")
+\staff {score}
+\clef G2
+:4 E4 D4 C4 D4 | :4 E4 E4 E4.2 | :4 D4 D4 D4.2 | :4 E4 G4 G4.2 |
+:4 E4 D4 C4 D4 | :4 E4 E4 E4 E4 | :4 D4 D4 E4 D4 | C4.1
+\staff {score}
+\clef F4
+(C3 G3).1 | (C3 G3).1 | (B2 G3).1 | (C3 G3).1 |
+(C3 G3).1 | (C3 G3).1 | (B2 G3).1 | (C3 E3 G3).1

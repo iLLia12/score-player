@@ -1,0 +1,13 @@
+\title("Happy Birthday to You")
+\subtitle("Mildred & Patty Hill — beginner piano")
+\tempo(100)
+\track("Piano" "Pno.")
+\instrument("Acoustic Grand Piano")
+\staff {score}
+\clef G2
+\ts(3 4) \ac G3.8{d} G3.16 | A3.4 G3.4 C4.4 | B3.2 G3.8{d} G3.16 | A3.4 G3.4 D4.4 | C4.2 G3.8{d} G3.16 |
+G4.4 E4.4 C4.4 | B3.4 A3.4 F4.8{d} F4.16 | E4.4 C4.4 D4.4 | C4.2{d}
+\staff {score}
+\clef F4
+\ts(3 4) \ac r.4 | (C3 G3).2{d} | (G2 F3).2{d} | (G2 F3).2{d} | (C3 E3).2{d} |
+(C3 E3).2{d} | (F2 C3).2{d} | (C3 G3).2 (G2 F3).4 | (C3 E3 G3).2{d}

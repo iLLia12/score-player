@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Score Editor</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="stylesheet" href="/editor/editor.css" />
+</head>
+<body>
+  <!-- ribbon -->
+  <header class="ribbon">
+    <div class="ribbon-top">
+      <a class="brand" href="/" title="Back to the player">𝄞 Score Player</a>
+      <span class="doc-name" id="doc-name">Untitled</span>
+      <span class="dirty" id="dirty" hidden>● unsaved</span>
+      <div class="spacer"></div>
+      <a class="btn" id="to-player" href="/" title="Open this score in the player (grand piano sound, fingering)">▶ Open in player</a>
+    </div>
+    <div class="ribbon-groups">
+      <div class="group">
+        <div class="group-body">
+          <button class="tool" id="btn-new" title="New score (Ctrl+N)"><span class="ico">＋</span>New</button>
+          <button class="tool" id="btn-open" title="Open from library (Ctrl+O)"><span class="ico">📂</span>Open</button>
+          <button class="tool" id="btn-save" title="Save to library (Ctrl+S)"><span class="ico">💾</span>Save</button>
+          <button class="tool" id="btn-saveas" title="Save as a new file (Ctrl+Shift+S)"><span class="ico">⧉</span>Save as</button>
+        </div>
+        <div class="group-label">File</div>
+      </div>
+      <div class="group">
+        <div class="group-body">
+          <button class="tool" id="btn-undo" title="Undo (Ctrl+Z)"><span class="ico">↶</span>Undo</button>
+          <button class="tool" id="btn-redo" title="Redo (Ctrl+Y)"><span class="ico">↷</span>Redo</button>
+          <button class="tool" id="btn-copy" title="Copy (Ctrl+C)"><span class="ico">⎘</span>Copy</button>
+          <button class="tool" id="btn-paste" title="Paste (Ctrl+V)"><span class="ico">📋</span>Paste</button>
+        </div>
+        <div class="group-label">Edit</div>
+      </div>
+      <div class="group">
+        <div class="group-body">
+          <button class="tool big" id="btn-input" title="Note input (N)"><span class="ico">♪</span>Note input</button>
+        </div>
+        <div class="group-label">Input</div>
+      </div>
+      <div class="group">
+        <div class="group-body fields">
+          <label>Key
+            <select id="key-select"></select>
+          </label>
+          <label>Time
+            <select id="time-select">
+              <option>2/4</option><option>3/4</option><option selected>4/4</option><option>5/4</option>
+              <option>2/2</option><option>3/8</option><option>6/8</option><option>9/8</option><option>12/8</option>
+            </select>
+          </label>
+          <label>Tempo ♩=
+            <input id="tempo" type="number" min="20" max="300" step="1" value="100" />
+          </label>
+        </div>
+        <div class="group-label">Score</div>
+      </div>
+      <div class="group">
+        <div class="group-body">
+          <button class="tool" id="btn-addbar" title="Add bar at end (Ctrl+B)"><span class="ico">⊞</span>Add bar</button>
+          <button class="tool" id="btn-insbar" title="Insert bar before selection (Ctrl+Shift+B)"><span class="ico">⇤</span>Insert bar</button>
+          <button class="tool" id="btn-delbar" title="Delete selected bar(s) (Ctrl+Delete)"><span class="ico">⊟</span>Delete bar</button>
+        </div>
+        <div class="group-label">Bars</div>
+      </div>
+      <div class="group">
+        <div class="group-body">
+          <button class="tool big" id="btn-play" title="Play / stop (Space)"><span class="ico" id="play-ico">▶</span>Play</button>
+          <button class="tool" id="btn-rewind" title="Back to start (Home)"><span class="ico">⏮</span>Start</button>
+        </div>
+        <div class="group-label">Play</div>
+      </div>
+      <div class="group">
+        <div class="group-body">
+          <button class="tool" id="btn-zoomout" title="Zoom out (Ctrl+−)"><span class="ico">−</span>Zoom</button>
+          <span class="zoom-val" id="zoom-val">100%</span>
+          <button class="tool" id="btn-zoomin" title="Zoom in (Ctrl+=)"><span class="ico">＋</span>Zoom</button>
+          <button class="tool" id="btn-help" title="Keyboard shortcuts (?)"><span class="ico">⌨</span>Shortcuts</button>
+        </div>
+        <div class="group-label">View</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="desk" id="desk">
+    <div class="paper" id="paper">
+      <input class="title-input" id="title" placeholder="Title" spellcheck="false" />
+      <input class="subtitle-input" id="subtitle" placeholder="Composer / subtitle" spellcheck="false" />
+      <div class="score-host" id="score-host">
+        <div id="vf"></div>
+        <div class="caret" id="caret" hidden></div>
+        <div class="playhead" id="playhead" hidden></div>
+        <div class="ghost" id="ghost" hidden></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- floating keypad -->
+  <aside class="keypad" id="keypad">
+    <div class="keypad-head" id="keypad-head">Keypad</div>
+    <div class="kp-grid">
+      <button data-act="dur" data-v="32" title="32nd note (2)"><span class="g">𝅘𝅥𝅰</span><kbd>2</kbd></button>
+      <button data-act="dur" data-v="16" title="16th note (3)"><span class="g">𝅘𝅥𝅯</span><kbd>3</kbd></button>
+      <button data-act="dur" data-v="8" title="Eighth note (4)"><span class="g">𝅘𝅥𝅮</span><kbd>4</kbd></button>
+      <button data-act="dur" data-v="4" title="Quarter note (5)"><span class="g">𝅘𝅥</span><kbd>5</kbd></button>
+      <button data-act="dur" data-v="2" title="Half note (6)"><span class="g">𝅗𝅥</span><kbd>6</kbd></button>
+      <button data-act="dur" data-v="1" title="Whole note (7)"><span class="g">𝅝</span><kbd>7</kbd></button>
+      <button data-act="dot" title="Dot (.)"><span class="g">•</span><kbd>.</kbd></button>
+      <button data-act="rest" title="Rest (0)"><span class="g">𝄽</span><kbd>0</kbd></button>
+      <button data-act="tie" title="Tie (Enter)"><span class="g">‿</span><kbd>⏎</kbd></button>
+      <button data-act="alt" data-v="0" title="Natural (8)"><span class="g">♮</span><kbd>8</kbd></button>
+      <button data-act="alt" data-v="1" title="Sharp (9)"><span class="g">♯</span><kbd>9</kbd></button>
+      <button data-act="alt" data-v="-1" title="Flat (−)"><span class="g">♭</span><kbd>−</kbd></button>
+    </div>
+    <div class="kp-notes">
+      <button data-act="pitch" data-v="C">C</button><button data-act="pitch" data-v="D">D</button>
+      <button data-act="pitch" data-v="E">E</button><button data-act="pitch" data-v="F">F</button>
+      <button data-act="pitch" data-v="G">G</button><button data-act="pitch" data-v="A">A</button>
+      <button data-act="pitch" data-v="B">B</button>
+    </div>
+  </aside>
+
+  <footer class="status" id="status">
+    <span id="st-mode" class="pill">Normal</span>
+    <span id="st-pos"></span>
+    <span id="st-sel"></span>
+    <span class="spacer"></span>
+    <span id="st-msg"></span>
+    <span id="st-score"></span>
+  </footer>
+
+  <!-- dialogs -->
+  <dialog id="dlg-new" class="dlg">
+    <form method="dialog">
+      <h2>New score</h2>
+      <label>Title <input name="title" value="Untitled" /></label>
+      <label>Composer / subtitle <input name="subtitle" placeholder="e.g. Traditional" /></label>
+      <div class="row">
+        <label>Key <select name="key" id="new-key"></select></label>
+        <label>Time
+          <select name="time">
+            <option>2/4</option><option>3/4</option><option selected>4/4</option><option>6/8</option><option>3/8</option><option>2/2</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label>Tempo ♩= <input name="tempo" type="number" value="100" min="20" max="300" /></label>
+        <label>Bars <input name="bars" type="number" value="16" min="1" max="500" /></label>
+        <label>Pickup beats <input name="pickup" type="number" value="0" min="0" max="11" /></label>
+      </div>
+      <menu>
+        <button value="cancel" class="btn">Cancel</button>
+        <button value="ok" class="btn primary">Create</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-open" class="dlg">
+    <form method="dialog">
+      <h2>Open from library</h2>
+      <input id="open-filter" placeholder="Search…" autocomplete="off" />
+      <ul id="open-list" class="open-list"></ul>
+      <menu><button value="cancel" class="btn">Close</button></menu>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-help" class="dlg wide">
+    <form method="dialog">
+      <h2>Keyboard shortcuts</h2>
+      <div class="help-cols">
+        <dl>
+          <dt>N</dt><dd>Start / stop note input (at the selection)</dd>
+          <dt>A – G</dt><dd>Enter a note (nearest octave to the previous one)</dd>
+          <dt>Shift + A – G</dt><dd>Add that note above, making a chord</dd>
+          <dt>Alt + 2 – 8</dt><dd>Add an interval above (2nd … octave)</dd>
+          <dt>2 3 4 5 6 7</dt><dd>32nd · 16th · 8th · quarter · half · whole</dd>
+          <dt>.</dt><dd>Dot</dd>
+          <dt>0</dt><dd>Rest</dd>
+          <dt>8 · 9 · −</dt><dd>Natural · sharp · flat</dd>
+          <dt>Enter</dt><dd>Tie</dd>
+          <dt>Backspace</dt><dd>Delete the previous note (in input) / selection</dd>
+        </dl>
+        <dl>
+          <dt>↑ ↓</dt><dd>Move note up/down a step</dd>
+          <dt>Ctrl/⌘ + ↑ ↓</dt><dd>Move note up/down an octave</dd>
+          <dt>Alt + ↑ ↓</dt><dd>Select next note in a chord</dd>
+          <dt>Ctrl/⌘ + Alt + ↑ ↓</dt><dd>Switch between treble and bass staff</dd>
+          <dt>← →</dt><dd>Previous / next note (Shift extends selection)</dd>
+          <dt>Ctrl/⌘ + ← →</dt><dd>Previous / next bar</dd>
+          <dt>R</dt><dd>Repeat selection</dd>
+          <dt>Ctrl/⌘ + C · X · V</dt><dd>Copy · cut · paste</dd>
+          <dt>Ctrl/⌘ + Z · Y</dt><dd>Undo · redo</dd>
+          <dt>Ctrl/⌘ + B</dt><dd>Add bar at end</dd>
+          <dt>Space · P</dt><dd>Play / stop · play from selection</dd>
+          <dt>Esc</dt><dd>Leave note input, then clear selection</dd>
+        </dl>
+      </div>
+      <p class="hint">Mouse: click a note to select it, Shift+click to select a passage. In note input, click on the staff to place a note at that pitch.</p>
+      <menu><button value="cancel" class="btn primary">Got it</button></menu>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="/vexflow/vexflow.js"></script>
+  <script src="/editor/score-model.js"></script>
+  <script src="/editor/editor.js"></script>
+</body>
+</html>

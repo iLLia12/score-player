@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Score Player</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -20,15 +21,19 @@
           accept=".gp,.gp3,.gp4,.gp5,.gpx,.gp7,.musicxml,.xml,.mxl,.atex,.tex,.cap" />
       </label>
       <button id="save-btn" class="btn" disabled title="Save the opened file to your library">Save to library</button>
+      <a id="editor-link" class="btn btn-editor" href="/editor.html" title="Edit this score in the notation editor (E)">✎ Editor</a>
     </div>
   </header>
 
   <div class="layout">
     <aside class="sidebar">
       <section>
-        <h3>Library</h3>
-        <ul id="library" class="list"></ul>
-        <p class="hint">Drop files anywhere, or put them in the <code>scores/</code> folder.</p>
+        <h3 class="section-head">Recently opened
+          <button id="open-library" class="head-btn" title="Open library (O)" aria-label="Open library">
+            <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M1.5 2A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 14.5 4H7.71L6.15 2.44A1.5 1.5 0 0 0 5.09 2H1.5Zm0 1h3.59a.5.5 0 0 1 .35.15L7 4.7V5h7.5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5Z"/></svg>
+          </button>
+        </h3>
+        <ul id="recent" class="list"></ul>
       </section>
       <section>
         <h3>Tracks</h3>
@@ -79,6 +84,7 @@
         <div><kbd>Space</kbd> play / pause</div>
         <div><kbd>L</kbd> loop &nbsp; <kbd>M</kbd> metronome</div>
         <div><kbd>F</kbd> show / hide fingering</div>
+        <div><kbd>O</kbd> open library</div>
         <div><kbd>−</kbd>/<kbd>+</kbd> speed &nbsp; <kbd>Esc</kbd> clear selection</div>
         <div>Click a note to jump, drag to select a passage.</div>
       </section>
@@ -90,6 +96,17 @@
         <div class="overlay-box">
           <div class="spinner"></div>
           <div id="overlay-text">Loading…</div>
+        </div>
+      </div>
+      <div id="library-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="library-title">
+        <div class="modal-box">
+          <div class="modal-head">
+            <h2 id="library-title">Library</h2>
+            <button id="close-library" class="modal-close" title="Close (Esc)" aria-label="Close">✕</button>
+          </div>
+          <input id="library-search" type="search" placeholder="Search scores…" autocomplete="off" />
+          <ul id="library" class="list modal-list"></ul>
+          <p class="hint">Drop files anywhere, or put them in the <code>scores/</code> folder.</p>
         </div>
       </div>
       <div id="drop-zone" class="drop-zone"><div>Drop a score to open it</div></div>

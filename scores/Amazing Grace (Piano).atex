@@ -1,0 +1,15 @@
+\title("Amazing Grace")
+\subtitle("John Newton / New Britain — beginner piano")
+\tempo(80)
+\track("Piano" "Pno.")
+\instrument("Acoustic Grand Piano")
+\staff {score}
+\clef G2
+\ks G \ts(3 4) \ac D4.4 | G4.2 B4.8 G4.8 | B4.2 A4.4 | G4.2 E4.4 | D4.2 D4.4 |
+G4.2 B4.8 G4.8 | B4.2 A4.8 B4.8 | D5.2 B4.4 | D5.2 B4.8 G4.8 |
+B4.2 A4.4 | G4.2 E4.4 | D4.2 D4.4 | G4.2 B4.8 G4.8 | B4.2 A4.4 | G4.2{d}
+\staff {score}
+\clef F4
+\ks G \ts(3 4) \ac r.4 | (G2 D3).2{d} | (G2 D3).2{d} | (C3 G3).2{d} | (G2 D3).2{d} |
+(G2 D3).2{d} | (G2 D3).2{d} | (G2 D3).2{d} | (G2 D3).2{d} |
+(D3 A3).2{d} | (C3 G3).2{d} | (G2 D3).2{d} | (G2 D3).2{d} | (D3 A3).2{d} | (G2 D3 G3).2{d}

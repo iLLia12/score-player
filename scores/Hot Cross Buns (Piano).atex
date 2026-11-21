@@ -1,0 +1,11 @@
+\title("Hot Cross Buns")
+\subtitle("Traditional — beginner piano")
+\tempo(90)
+\track("Piano" "Pno.")
+\instrument("Acoustic Grand Piano")
+\staff {score}
+\clef G2
+:4 E4 D4 C4.2 | :4 E4 D4 C4.2 | :8 C4 C4 C4 C4 D4 D4 D4 D4 | :4 E4 D4 C4.2
+\staff {score}
+\clef F4
+(C3 G3).1 | (C3 G3).1 | (C3 G3).2 (B2 G3).2 | (C3 E3 G3).1

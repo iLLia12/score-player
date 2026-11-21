@@ -10,6 +10,7 @@ const PUBLIC_DIR = path.join(ROOT, 'public');
 const SCORES_DIR = path.join(ROOT, 'scores');
 const ALPHATAB_DIR = path.join(ROOT, 'node_modules', '@coderline', 'alphatab', 'dist');
 const SOUNDFONT_DIR = path.join(ROOT, 'soundfonts');
+const VEXFLOW_DIR = path.join(ROOT, 'node_modules', 'vexflow', 'build', 'cjs');
 
 const SCORE_EXT = ['.gp', '.gp3', '.gp4', '.gp5', '.gpx', '.gp7', '.musicxml', '.xml', '.mxl', '.atex', '.tex', '.cap'];
 const MAX_UPLOAD = 50 * 1024 * 1024;
@@ -21,6 +22,7 @@ const MIME = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
   '.otf': 'font/otf',
@@ -112,8 +114,9 @@ http
     let file;
     if (p.startsWith('/alphatab/')) file = safeJoin(ALPHATAB_DIR, p.slice('/alphatab'.length));
     else if (p.startsWith('/scores/')) file = safeJoin(SCORES_DIR, p.slice('/scores'.length));
+    else if (p.startsWith('/vexflow/')) file = safeJoin(VEXFLOW_DIR, p.slice('/vexflow'.length));
     else if (p.startsWith('/soundfonts/')) file = safeJoin(SOUNDFONT_DIR, p.slice('/soundfonts'.length));
-    else file = safeJoin(PUBLIC_DIR, p === '/' ? '/index.html' : p);
+    else file = safeJoin(PUBLIC_DIR, p === '/' ? '/index.html' : p === '/editor' ? '/editor.html' : p);
 
     if (!file) return notFound(res);
     sendFile(res, file);
