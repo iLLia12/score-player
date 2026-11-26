@@ -85,6 +85,7 @@
         <div><kbd>L</kbd> loop &nbsp; <kbd>M</kbd> metronome</div>
         <div><kbd>F</kbd> show / hide fingering</div>
         <div><kbd>O</kbd> open library</div>
+        <div><kbd>H</kbd> note-reading help</div>
         <div><kbd>−</kbd>/<kbd>+</kbd> speed &nbsp; <kbd>Esc</kbd> clear selection</div>
         <div>Click a note to jump, drag to select a passage.</div>
       </section>
@@ -140,6 +141,17 @@
       </label>
     </div>
   </footer>
+
+  <button id="help-btn" class="help-fab" title="Note reading help (H)" aria-label="Note reading help"
+    aria-haspopup="dialog" aria-controls="help-pop" aria-expanded="false">?</button>
+
+  <div id="help-pop" class="help-pop" role="dialog" aria-modal="false" aria-label="Treble and bass clef note names" hidden>
+    <button id="help-close" class="modal-close help-x" title="Close (Esc)" aria-label="Close">✕</button>
+    <div class="help-body">
+      <div id="help-treble" class="help-staff"></div>
+      <div id="help-bass" class="help-staff"></div>
+    </div>
+  </div>
 
   <script src="/alphatab/alphaTab.js"></script>
   <script src="/fingering.js"></script>

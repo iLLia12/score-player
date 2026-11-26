@@ -256,3 +256,34 @@ kbd {
 #library-search:focus { border-color: var(--accent); }
 .modal-list { overflow-y: auto; min-height: 0; flex: 1; }
 .modal .hint { margin: 2px 0 0; }
+
+/* ---------- note-reading help ---------- */
+.help-fab {
+  position: fixed; right: 16px; top: 50%; transform: translateY(-50%);
+  z-index: 1400;
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--panel); color: var(--accent);
+  font: 700 19px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+}
+.help-fab:hover, .help-fab[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.help-fab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.help-pop {
+  position: fixed; top: 0; left: 50%; transform: translateX(-50%);
+  z-index: 1600;
+  width: min(1120px, calc(100vw - 32px));
+  max-height: calc(100vh - 24px); overflow-y: auto;
+  background: var(--panel); border: 1px solid var(--line); border-top: 0;
+  border-radius: 0 0 14px 14px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.22);
+  padding: 14px 44px 10px 22px;
+  animation: help-drop 0.16s ease-out;
+}
+.help-pop[hidden] { display: none; }
+@keyframes help-drop { from { transform: translate(-50%, -12px); opacity: 0; } }
+.help-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 10px 28px; }
+.help-x { position: absolute; top: 8px; right: 8px; }
+.help-staff svg { width: 100%; height: auto; display: block; }
+@media (max-width: 520px) { .help-body { grid-template-columns: 1fr; } }

@@ -627,8 +627,61 @@
   $('stave').onchange = (e) => rerender((s) => (s.display.staveProfile = +e.target.value));
   $('zoom').onchange = (e) => rerender((s) => (s.display.scale = +e.target.value));
 
+  // ---------- note-reading help ----------
+  // Draws a 5-line staff with every note from one ledger line below to one above.
+  // `step` 0 = bottom line, each step is one line/space.
+  function staffSvg({ clef, bottom }) {
+    const LETTERS = 'CDEFGAB';
+    const HALF = 7, X0 = 64, DX = 38, TOP = 26;
+    const steps = [];
+    for (let s = -2; s <= 10; s++) steps.push(s);
+    const width = X0 + steps.length * DX + 6;
+    const y = (s) => TOP + (10 - s) * HALF;
+    const height = y(-2) + 24;
+    // bottom = [letterIndex, octave] of the bottom line
+    const noteAt = (s) => {
+      const abs = bottom[0] + bottom[1] * 7 + s;
+      return { name: LETTERS[abs % 7], octave: Math.floor(abs / 7) };
+    };
+    let svg = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${clef} clef note names">`;
+    for (let s = 0; s <= 8; s += 2)
+      svg += `<line x1="6" x2="${width - 4}" y1="${y(s)}" y2="${y(s)}" stroke="#9aa0a6" stroke-width="1.2"/>`;
+    svg += clef === 'treble'
+      ? `<text x="10" y="${y(2) + 17}" font-size="62" fill="#1f2328">𝄞</text>`
+      : `<text x="10" y="${y(6) + 19}" font-size="50" fill="#1f2328">𝄢</text>`;
+    steps.forEach((s, i) => {
+      const cx = X0 + i * DX + DX / 2;
+      const { name, octave } = noteAt(s);
+      const isMid = name === 'C' && octave === 4;
+      const color = isMid ? '#2f9e44' : s % 2 === 0 ? '#e8590c' : '#1c7ed6';
+      if (s < 0 || s > 8)
+        for (let l = s < 0 ? -2 : 10; s < 0 ? l >= s : l <= s; l += s < 0 ? -2 : 2)
+          svg += `<line x1="${cx - 13}" x2="${cx + 13}" y1="${y(l)}" y2="${y(l)}" stroke="#9aa0a6" stroke-width="1.2"/>`;
+      svg += `<ellipse cx="${cx}" cy="${y(s)}" rx="8" ry="6" fill="${color}" transform="rotate(-20 ${cx} ${y(s)})"/>`;
+      svg += `<text x="${cx}" y="${height - 4}" text-anchor="middle" font-size="14" font-weight="700" fill="${color}">${name}</text>`;
+    });
+    return svg + '</svg>';
+  }
+  $('help-treble').innerHTML = staffSvg({ clef: 'treble', bottom: [2, 4] }); // E4 bottom line
+  $('help-bass').innerHTML = staffSvg({ clef: 'bass', bottom: [4, 2] });     // G2 bottom line
+
+  const helpIsOpen = () => !$('help-pop').hidden;
+  function setHelp(open) {
+    $('help-pop').hidden = !open;
+    $('help-btn').setAttribute('aria-expanded', String(open));
+  }
+  $('help-btn').onclick = (e) => { e.stopPropagation(); setHelp(!helpIsOpen()); };
+  $('help-close').onclick = () => setHelp(false);
+  document.addEventListener('click', (e) => {
+    if (helpIsOpen() && !$('help-pop').contains(e.target)) setHelp(false);
+  });
+
   // ---------- keyboard ----------
   window.addEventListener('keydown', (e) => {
+    if (helpIsOpen() && e.key === 'Escape') {
+      setHelp(false);
+      return;
+    }
     if (libraryIsOpen()) {
       if (e.key === 'Escape') closeLibrary();
       return;
@@ -656,6 +709,11 @@
       case 'O':
         e.preventDefault();
         openLibrary();
+        break;
+      case 'h':
+      case 'H':
+      case '?':
+        setHelp(!helpIsOpen());
         break;
       case '-':
       case '_':
